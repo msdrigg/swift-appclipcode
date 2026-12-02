@@ -1,0 +1,457 @@
+[
+ {
+  "file": "000.svg",
+  "url": "https://example.com",
+  "preset": 0,
+  "type": "cam",
+  "logo": "none"
+ },
+ {
+  "file": "001.svg",
+  "url": "https://appclip.apple.com/id?p=com.example.clip",
+  "preset": 1,
+  "type": "cam",
+  "logo": "badge"
+ },
+ {
+  "file": "003.svg",
+  "url": "https://a.co",
+  "preset": 3,
+  "type": "nfc",
+  "logo": "badge"
+ },
+ {
+  "file": "004.svg",
+  "url": "https://appclip.example.com/order?p=1&p1=abc&p2=42",
+  "preset": 4,
+  "type": "cam",
+  "logo": "none"
+ },
+ {
+  "file": "005.svg",
+  "url": "https://example.com/menu/item/12345/",
+  "preset": 5,
+  "type": "cam",
+  "logo": "badge"
+ },
+ {
+  "file": "006.svg",
+  "url": "https://6.pm/D?qw=K",
+  "preset": 6,
+  "type": "nfc",
+  "logo": "none"
+ },
+ {
+  "file": "007.svg",
+  "url": "https://j.do?p=catalog&p1=38933960305",
+  "preset": 7,
+  "type": "nfc",
+  "logo": "badge"
+ },
+ {
+  "file": "008.svg",
+  "url": "https://6920.cloud/lxsKF",
+  "preset": 8,
+  "type": "cam",
+  "logo": "none"
+ },
+ {
+  "file": "009.svg",
+  "url": "https://appclip.-7yve8.wiki",
+  "preset": 9,
+  "type": "cam",
+  "logo": "badge"
+ },
+ {
+  "file": "010.svg",
+  "url": "https://capn5.bike?p=stores&p1=content&p2=545636",
+  "preset": 10,
+  "type": "nfc",
+  "logo": "none"
+ },
+ {
+  "file": "011.svg",
+  "url": "https://tkpso4ggkmf9//?p=76",
+  "preset": 11,
+  "type": "nfc",
+  "logo": "badge"
+ },
+ {
+  "file": "012.svg",
+  "url": "https://lqaf-z.nz",
+  "preset": 12,
+  "type": "cam",
+  "logo": "none"
+ },
+ {
+  "file": "013.svg",
+  "url": "https://appclip.sx.fr",
+  "preset": 13,
+  "type": "cam",
+  "logo": "badge"
+ },
+ {
+  "file": "014.svg",
+  "url": "https://5c5.museum/",
+  "preset": 14,
+  "type": "nfc",
+  "logo": "none"
+ },
+ {
+  "file": "015.svg",
+  "url": "https://ai9ia.ltd/60648#q5oq",
+  "preset": 15,
+  "type": "nfc",
+  "logo": "badge"
+ },
+ {
+  "file": "016.svg",
+  "url": "https://zzctvu.mxeg.zz//",
+  "preset": 16,
+  "type": "cam",
+  "logo": "none"
+ },
+ {
+  "file": "017.svg",
+  "url": "https://pr7qms7.tech/",
+  "preset": 17,
+  "type": "cam",
+  "logo": "badge"
+ },
+ {
+  "file": "018.svg",
+  "url": "https://fd.1.jp/buy/service/UAhuPmDha",
+  "preset": 0,
+  "type": "nfc",
+  "logo": "none"
+ },
+ {
+  "file": "019.svg",
+  "url": "https://iso66xcxqso.it?p=order",
+  "preset": 1,
+  "type": "nfc",
+  "logo": "badge"
+ },
+ {
+  "file": "020.svg",
+  "url": "https://0j.us?p=354",
+  "preset": 2,
+  "type": "cam",
+  "logo": "none"
+ },
+ {
+  "file": "021.svg",
+  "url": "https://appclip.4y49me.photography",
+  "preset": 3,
+  "type": "cam",
+  "logo": "badge"
+ },
+ {
+  "file": "022.svg",
+  "url": "https://elchjuxry.app?p=x36u.jjc",
+  "preset": 4,
+  "type": "nfc",
+  "logo": "none"
+ },
+ {
+  "file": "023.svg",
+  "url": "https://zo.eq.club/#",
+  "preset": 5,
+  "type": "nfc",
+  "logo": "badge"
+ },
+ {
+  "file": "024.svg",
+  "url": "https://appclip.o0.cl/?p=create&p1=369616&p2=GE",
+  "preset": 6,
+  "type": "cam",
+  "logo": "none"
+ },
+ {
+  "file": "025.svg",
+  "url": "https://appclip.kzp44jh5.fi/F/",
+  "preset": 7,
+  "type": "cam",
+  "logo": "badge"
+ },
+ {
+  "file": "026.svg",
+  "url": "https://appclip.riy.uk#lwp",
+  "preset": 8,
+  "type": "nfc",
+  "logo": "none"
+ },
+ {
+  "file": "027.svg",
+  "url": "https://6-.cz",
+  "preset": 9,
+  "type": "nfc",
+  "logo": "badge"
+ },
+ {
+  "file": "028.svg",
+  "url": "https://appclip.uo.edu",
+  "preset": 10,
+  "type": "cam",
+  "logo": "none"
+ },
+ {
+  "file": "029.svg",
+  "url": "https://a5e1xauw.wang",
+  "preset": 11,
+  "type": "cam",
+  "logo": "badge"
+ },
+ {
+  "file": "030.svg",
+  "url": "https://c.zz",
+  "preset": 12,
+  "type": "nfc",
+  "logo": "none"
+ },
+ {
+  "file": "031.svg",
+  "url": "https://rp.net/local?p=29317",
+  "preset": 13,
+  "type": "nfc",
+  "logo": "badge"
+ },
+ {
+  "file": "032.svg",
+  "url": "https://i-jxpsf.am/",
+  "preset": 14,
+  "type": "cam",
+  "logo": "none"
+ },
+ {
+  "file": "033.svg",
+  "url": "https://il03gzlre.business#s",
+  "preset": 15,
+  "type": "cam",
+  "logo": "badge"
+ },
+ {
+  "file": "034.svg",
+  "url": "https://d.support//",
+  "preset": 16,
+  "type": "nfc",
+  "logo": "none"
+ },
+ {
+  "file": "035.svg",
+  "url": "https://appclip.ylhw.da7-ltk4.kr",
+  "preset": 17,
+  "type": "nfc",
+  "logo": "badge"
+ },
+ {
+  "file": "036.svg",
+  "url": "https://ja.br/Jo7ZE/open/To",
+  "preset": 0,
+  "type": "cam",
+  "logo": "none"
+ },
+ {
+  "file": "037.svg",
+  "url": "https://mkom.qrktjmxep9.club",
+  "preset": 1,
+  "type": "cam",
+  "logo": "badge"
+ },
+ {
+  "file": "038.svg",
+  "url": "https://yatsep.suees6-0nj.tr",
+  "preset": 2,
+  "type": "nfc",
+  "logo": "none"
+ },
+ {
+  "file": "039.svg",
+  "url": "https://appclip.0zd7o.lu/47309494674/song",
+  "preset": 3,
+  "type": "nfc",
+  "logo": "badge"
+ },
+ {
+  "file": "040.svg",
+  "url": "https://vjw6nx2474r",
+  "preset": 4,
+  "type": "cam",
+  "logo": "none"
+ },
+ {
+  "file": "041.svg",
+  "url": "https://omqbyg.dev/info",
+  "preset": 5,
+  "type": "cam",
+  "logo": "badge"
+ },
+ {
+  "file": "042.svg",
+  "url": "https://-.su?p=435056879",
+  "preset": 6,
+  "type": "nfc",
+  "logo": "none"
+ },
+ {
+  "file": "043.svg",
+  "url": "https://appclip.qacl8nva0cc.website",
+  "preset": 7,
+  "type": "nfc",
+  "logo": "badge"
+ },
+ {
+  "file": "044.svg",
+  "url": "https://vyq.io/track",
+  "preset": 8,
+  "type": "cam",
+  "logo": "none"
+ },
+ {
+  "file": "045.svg",
+  "url": "https://retc.shop/vehicles",
+  "preset": 9,
+  "type": "cam",
+  "logo": "badge"
+ },
+ {
+  "file": "046.svg",
+  "url": "https://appclip.akm.uk#kiy",
+  "preset": 10,
+  "type": "nfc",
+  "logo": "none"
+ },
+ {
+  "file": "047.svg",
+  "url": "https://appclip.1.tk",
+  "preset": 11,
+  "type": "nfc",
+  "logo": "badge"
+ },
+ {
+  "file": "048.svg",
+  "url": "https://appclip.fw.life?nl=5ka6M2P",
+  "preset": 12,
+  "type": "cam",
+  "logo": "none"
+ },
+ {
+  "file": "049.svg",
+  "url": "https://appclip.vaxnvne/tours",
+  "preset": 13,
+  "type": "cam",
+  "logo": "badge"
+ },
+ {
+  "file": "050.svg",
+  "url": "https://ja.uk/store?p=18773",
+  "preset": 14,
+  "type": "nfc",
+  "logo": "none"
+ },
+ {
+  "file": "051.svg",
+  "url": "https://appclip.uqg?p=preview#2",
+  "preset": 15,
+  "type": "nfc",
+  "logo": "badge"
+ },
+ {
+  "file": "052.svg",
+  "url": "https://appclip.9w.bike#VTz",
+  "preset": 16,
+  "type": "cam",
+  "logo": "none"
+ },
+ {
+  "file": "053.svg",
+  "url": "https://v67ld9.su",
+  "preset": 17,
+  "type": "cam",
+  "logo": "badge"
+ },
+ {
+  "file": "054.svg",
+  "url": "https://cja3dpwx-d.tt?p=uNC",
+  "preset": 0,
+  "type": "nfc",
+  "logo": "none"
+ },
+ {
+  "file": "055.svg",
+  "url": "https://bs.x.tn#iBJ",
+  "preset": 1,
+  "type": "nfc",
+  "logo": "badge"
+ },
+ {
+  "file": "056.svg",
+  "url": "https://kopbyr.au#",
+  "preset": 2,
+  "type": "cam",
+  "logo": "none"
+ },
+ {
+  "file": "057.svg",
+  "url": "https://ib3jhb.am?p=status&p1=49",
+  "preset": 3,
+  "type": "cam",
+  "logo": "badge"
+ },
+ {
+  "file": "058.svg",
+  "url": "https://0-u3cd.su?b=.#",
+  "preset": 4,
+  "type": "nfc",
+  "logo": "none"
+ },
+ {
+  "file": "059.svg",
+  "url": "https://dq.vn/",
+  "preset": 5,
+  "type": "nfc",
+  "logo": "badge"
+ },
+ {
+  "file": "060.svg",
+  "url": "https://7vt4.hk",
+  "preset": 6,
+  "type": "cam",
+  "logo": "none"
+ },
+ {
+  "file": "061.svg",
+  "url": "https://8-blg8n2kqd.my/explore",
+  "preset": 7,
+  "type": "cam",
+  "logo": "badge"
+ },
+ {
+  "file": "062.svg",
+  "url": "https://kvxwqsesb.com/more?p=4396",
+  "preset": 8,
+  "type": "nfc",
+  "logo": "none"
+ },
+ {
+  "file": "063.svg",
+  "url": "https://appclip.fvnf.cx9.network",
+  "preset": 9,
+  "type": "nfc",
+  "logo": "badge"
+ },
+ {
+  "file": "064.svg",
+  "url": "https://vnikrmhkx.xyz?p=mik",
+  "preset": 10,
+  "type": "cam",
+  "logo": "none"
+ },
+ {
+  "file": "065.svg",
+  "url": "https://appclip.fk.ouim.nu?p=payments",
+  "preset": 11,
+  "type": "cam",
+  "logo": "badge"
+ }
+]
