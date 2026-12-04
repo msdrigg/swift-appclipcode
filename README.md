@@ -13,7 +13,7 @@ let svg = try AppClipCode.svg(url: "https://appclip.example.com/order?p=42", pre
 ## Install
 
 ```swift
-.package(url: "https://github.com/msdrigg/swift-appclipcode.git", branch: "main")
+.package(url: "https://github.com/msdrigg/swift-appclipcode.git", from: "1.0.0")
 // target dependency:
 .product(name: "AppClipCode", package: "swift-appclipcode")
 ```
@@ -108,4 +108,10 @@ The encoder tries every representation and keeps the shortest. These URL shapes 
    - Optionally invert the gaps, then permute through `kGapsBitsOrderLUT`.
 4. **Draw** 128 bits on five rings of 17, 23, 26, 29 and 33 slots. Each `0` slot starts an arc that runs over the following `1` slots. One colour bit per arc chooses foreground or third colour.
 
-`Sources/AppClipCode/Resources/` holds the tables, LUTs and the static SVG logo and badge artwork. They were extracted from Apple's `AppClipCodeGenerator` and `URLCompression.framework`. Keep that in mind before publishing this repository or redistributing those files.
+`Sources/AppClipCode/Resources/` holds the tables, LUTs and the static SVG logo and badge artwork. They were extracted from Apple's `AppClipCodeGenerator` and `URLCompression.framework`.
+
+## License
+
+The Swift code is MIT licensed (see `LICENSE`). The data and artwork in `Sources/AppClipCode/Resources/`, and the Apple-generated SVGs in `Tests/AppClipCodeTests/Fixtures/apple/`, come from Apple's tools and are not covered by that license.
+
+This project is not affiliated with or endorsed by Apple. App Clip is a trademark of Apple Inc.
