@@ -29,16 +29,43 @@ public struct AppClipCodeDrawing: @unchecked Sendable {
         }
     }
 
+    /// Which part of the code a shape belongs to.
+    public enum Part: Sendable, Hashable {
+        /// The disc behind the rings.
+        case background
+        /// One data arc.
+        case arc
+        /// Apple's camera or NFC glyph, or the plain disc that replaces it with a custom centre.
+        case logo
+        /// The "App Clip" badge behind and below the code.
+        case badge
+    }
+
     public struct Shape: @unchecked Sendable {
         public var role: Role
         /// A filled path in `viewBox` coordinates (nonzero winding).
         public var path: CGPath
+        public var part: Part
+
+        public init(role: Role, path: CGPath, part: Part) {
+            self.role = role
+            self.path = path
+            self.part = part
+        }
     }
+
+    /// Radius of the central disc that holds the logo, in `viewBox` units. Both of Apple's
+    /// glyphs are drawn in a disc of this size (106.72 for the camera, 106.76 for NFC).
+    public static let centerRadius: CGFloat = 106.72
 
     /// The SVG viewBox: 0 0 800 800, or -50 -50 900 1100 with the badge.
     public let viewBox: CGRect
     /// Back to front.
     public let shapes: [Shape]
+    /// The bounding square of the central logo disc, in `viewBox` coordinates.
+    public let centerDisc: CGRect
+    /// An image drawn into the centre disc after the shapes, from `AppClipCodeCenter.image`.
+    public let centerImage: AppClipCodeCenter.Image?
 
     /// Width divided by height.
     public var aspectRatio: CGFloat { viewBox.width / viewBox.height }
@@ -63,6 +90,9 @@ public struct AppClipCodeDrawing: @unchecked Sendable {
             context.addPath(shape.path)
             context.setFillColor(shape.role.color(in: colors).cgColor)
             context.fillPath(using: .winding)
+        }
+        if let centerImage {
+            centerImage.draw(in: context, disc: centerDisc)
         }
         context.restoreGState()
     }
@@ -150,10 +180,25 @@ extension AppClipCode {
                     strokingWithWidth: Self.strokeWidth, lineCap: .round, lineJoin: .miter,
                     miterLimit: 10, transform: t
                 )
-                return AppClipCodeDrawing.Shape(role: arc.usesThirdColor ? .third : .foreground, path: outline)
+                return AppClipCodeDrawing.Shape(role: arc.usesThirdColor ? .third : .foreground, path: outline, part: .arc)
             }
         }
         return TemplateInterpreter.interpret(template, markers: markers)
+    }
+
+    /// The code with Apple's centre glyph replaced by your own content.
+    ///
+    /// The rings are unchanged. Apple's App Clip Code guidelines only allow the camera and
+    /// NFC glyphs, and whether iOS still recognises a code with a custom centre is not verified.
+    public func drawing(badge: Badge = .badge, center: AppClipCodeCenter) -> AppClipCodeDrawing {
+        let base = drawing(logo: .camera, badge: badge)
+        var shapes = base.shapes.filter { $0.part != .logo }
+        if let role = center.discRole {
+            let disc = CGMutablePath()
+            disc.addEllipse(in: base.centerDisc)
+            shapes.append(.init(role: role, path: disc, part: .logo))
+        }
+        return AppClipCodeDrawing(viewBox: base.viewBox, shapes: shapes, centerDisc: base.centerDisc, centerImage: center.image)
     }
 
     /// PNG data, `width` pixels wide, with a transparent background outside the code.
@@ -189,9 +234,11 @@ private final class TemplateInterpreter: NSObject, XMLParserDelegate {
     private struct Context {
         var transform: CGAffineTransform
         var fill: AppClipCodeDrawing.Role?
+        var part: AppClipCodeDrawing.Part
     }
 
-    private var stack = [Context(transform: .identity, fill: nil)]
+    private var stack = [Context(transform: .identity, fill: nil, part: .background)]
+    private var centerTransform = CGAffineTransform.identity
     private var viewBox = CGRect(x: 0, y: 0, width: 800, height: 800)
     private var shapes: [AppClipCodeDrawing.Shape] = []
     private let markers: (CGAffineTransform) -> [AppClipCodeDrawing.Shape]
@@ -208,7 +255,10 @@ private final class TemplateInterpreter: NSObject, XMLParserDelegate {
         parser.delegate = interpreter
         let ok = parser.parse()
         precondition(ok, "App Clip Code template did not parse: \(String(describing: parser.parserError))")
-        return AppClipCodeDrawing(viewBox: interpreter.viewBox, shapes: interpreter.shapes)
+        let r = AppClipCodeDrawing.centerRadius
+        let c = AppClipCode.viewBoxSize / 2
+        let disc = CGRect(x: c - r, y: c - r, width: 2 * r, height: 2 * r).applying(interpreter.centerTransform)
+        return AppClipCodeDrawing(viewBox: interpreter.viewBox, shapes: interpreter.shapes, centerDisc: disc, centerImage: nil)
     }
 
     private static func role(fromStyle style: String?) -> AppClipCodeDrawing.Role? {
@@ -235,6 +285,12 @@ private final class TemplateInterpreter: NSObject, XMLParserDelegate {
         if let role = Self.role(fromStyle: attributes["style"]) {
             context.fill = role
         }
+        switch attributes["id"] {
+        case "Logo": context.part = .logo
+        case "Lockup": context.part = .badge
+        case "Background": context.part = .background
+        default: break
+        }
         stack.append(context)
 
         switch name {
@@ -244,6 +300,8 @@ private final class TemplateInterpreter: NSObject, XMLParserDelegate {
                 viewBox = CGRect(x: x, y: y, width: w, height: h)
             }
         case "g" where attributes["id"] == "Markers":
+            // The rings and the logo disc share a centre; the badge layout shifts both.
+            centerTransform = context.transform
             shapes += markers(context.transform)
         case "circle":
             guard let role = context.fill,
@@ -252,12 +310,12 @@ private final class TemplateInterpreter: NSObject, XMLParserDelegate {
             else { return }
             let path = CGMutablePath()
             path.addEllipse(in: CGRect(x: cx - r, y: cy - r, width: 2 * r, height: 2 * r), transform: context.transform)
-            shapes.append(.init(role: role, path: path))
+            shapes.append(.init(role: role, path: path, part: context.part))
         case "path":
             guard let role = context.fill, let d = attributes["d"] else { return }
             let path = CGMutablePath()
             SVG.addPath(d, to: path, transform: context.transform)
-            shapes.append(.init(role: role, path: path))
+            shapes.append(.init(role: role, path: path, part: context.part))
         default:
             break
         }

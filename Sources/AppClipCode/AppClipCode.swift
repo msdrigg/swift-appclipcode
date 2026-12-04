@@ -205,3 +205,54 @@ public struct AppClipCode: Sendable {
         return try AppClipCode(url: url).svg(colors: AppClipCodeColors.presets[preset], logo: logo, badge: badge)
     }
 }
+
+extension AppClipCode {
+    /// The SVG with Apple's centre glyph replaced by an embedded image (PNG, JPEG, or another
+    /// SVG), clipped to the centre disc. The rest of the document matches `svg()`.
+    ///
+    /// - Parameters:
+    ///   - centerImage: the encoded image file, embedded as a `data:` URL.
+    ///   - mimeType: its type, such as `image/png`, `image/jpeg` or `image/svg+xml`.
+    ///   - fill: scale the image to fill the circle (cropping), or fit it inside the circle's bounding square.
+    ///   - padding: margin between the disc edge and the image, as a fraction of the disc radius (0 to 1).
+    ///   - discColor: the colour of the disc behind the image; the code's foreground when nil.
+    ///   - showsDisc: draw the disc at all. Turn it off to let the code's background show around the image.
+    ///
+    /// Apple's guidelines only allow the camera and NFC glyphs, and whether iOS still
+    /// recognises a code with a custom centre is not verified.
+    public func svg(
+        colors: AppClipCodeColors = AppClipCodeColors.presets[0],
+        badge: Badge = .badge,
+        centerImage: Data,
+        mimeType: String = "image/png",
+        fill: Bool = true,
+        padding: Double = 0,
+        discColor: RGBColor? = nil,
+        showsDisc: Bool = true
+    ) -> String {
+        let base = svg(colors: colors, logo: .camera, badge: badge)
+        guard let logoStart = base.range(of: "    <g id=\"Logo\""),
+              let logoEnd = base.range(of: "    </g>\n", range: logoStart.upperBound..<base.endIndex)
+        else { return base }
+        // The rings' group carries the badge layout's offset; the disc shares their centre.
+        var transform = ""
+        if let markers = base.range(of: "<g id=\"Markers\" transform=\"") {
+            let rest = base[markers.upperBound...]
+            transform = " transform=\"\(rest.prefix { $0 != "\"" })\""
+        }
+        let r = 106.72
+        let inner = r * (1 - min(max(padding, 0), 1))
+        let disc = showsDisc ? (discColor ?? colors.foreground) : nil
+        var lines = ["    <g id=\"Center\"\(transform)>"]
+        if let disc {
+            lines.append(String(format: "        <circle cx=\"400\" cy=\"400\" r=\"%.2f\" style=\"fill:\(disc.hex)\"/>", r))
+        }
+        lines.append(String(format: "        <clipPath id=\"center-clip\"><circle cx=\"400\" cy=\"400\" r=\"%.4f\"/></clipPath>", inner))
+        lines.append(String(
+            format: "        <image x=\"%.4f\" y=\"%.4f\" width=\"%.4f\" height=\"%.4f\" preserveAspectRatio=\"xMidYMid %@\" clip-path=\"url(#center-clip)\" href=\"data:%@;base64,%@\"/>",
+            400 - inner, 400 - inner, 2 * inner, 2 * inner, fill ? "slice" : "meet", mimeType, centerImage.base64EncodedString()
+        ))
+        lines.append("    </g>\n")
+        return base.replacingCharacters(in: logoStart.lowerBound..<logoEnd.upperBound, with: lines.joined(separator: "\n"))
+    }
+}

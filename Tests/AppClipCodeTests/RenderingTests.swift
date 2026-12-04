@@ -98,7 +98,68 @@ private func rendersLikeAppleSVG(_ c: RenderCase) throws {
     var scanner = PathScanner("1.5-2.5.5e1,-.25")
     #expect([scanner.number(), scanner.number(), scanner.number(), scanner.number()] == [1.5, -2.5, 5, -0.25])
 }
-#endif
+
+private func solidImage(_ rgba: [UInt8], size: Int = 16) -> CGImage {
+    var data = [UInt8](repeating: 0, count: size * size * 4)
+    for p in 0 ..< size * size { data.replaceSubrange(p * 4 ..< p * 4 + 4, with: rgba) }
+    let context = CGContext(
+        data: &data, width: size, height: size, bitsPerComponent: 8, bytesPerRow: size * 4,
+        space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+    )!
+    return context.makeImage()!
+}
+
+@Test func customCenterDrawing() throws {
+    let code = try AppClipCode(url: "https://example.com")
+    let plain = code.drawing(logo: .camera, badge: .none)
+    let custom = code.drawing(badge: .none, center: .disc())
+    // Apple's three glyph paths become one plain disc; everything else is untouched.
+    #expect(custom.shapes.count == plain.shapes.count - 3 + 1)
+    #expect(custom.shapes.filter { $0.part == .logo }.count == 1)
+    #expect(custom.shapes.filter { $0.part == .arc }.count == code.arcs.count)
+    #expect(abs(custom.centerDisc.midX - 400) < 1e-6 && abs(custom.centerDisc.width - 2 * 106.72) < 1e-6)
+    // With the badge, the disc moves with the rings.
+    let badged = code.drawing(badge: .badge, center: .disc())
+    #expect(abs(badged.centerDisc.midX - 399.01) < 1e-6 && abs(badged.centerDisc.midY - 396.2) < 1e-6)
+    #expect(code.drawing(badge: .none, center: .disc(nil)).shapes.count == plain.shapes.count - 3)
+}
+
+@Test func customCenterImageRenders() throws {
+    let code = try AppClipCode(url: "https://example.com")
+    let colors = AppClipCodeColors.presets[12]
+    let red = solidImage([255, 0, 0, 255])
+    let custom = try #require(code.cgImage(width: 400, colors: colors, badge: .none, center: .image(red, padding: 0.2)))
+    let plain = try #require(code.cgImage(width: 400, colors: colors, badge: .none))
+    let (a, b) = (pixels(custom), pixels(plain))
+    #expect(pixel(a, width: 400, x: 200, y: 200) == [255, 0, 0, 255])
+    // In the padding ring: the foreground disc (white for preset 12).
+    #expect(pixel(a, width: 400, x: 200, y: 200 - 48) == [255, 255, 255, 255])
+    // Outside the disc (radius 53.36 px at this size), the code is unchanged.
+    var changed = 0
+    for y in 0 ..< 400 {
+        for x in 0 ..< 400 where hypot(Double(x) + 0.5 - 200, Double(y) + 0.5 - 200) > 55 {
+            if pixel(a, width: 400, x: x, y: y) != pixel(b, width: 400, x: x, y: y) { changed += 1 }
+        }
+    }
+    #expect(changed == 0)
+}
+
+@Test func customCenterSVG() throws {
+    let code = try AppClipCode(url: "https://example.com")
+    let png = Data([0x89, 0x50, 0x4E, 0x47])
+    let svg = code.svg(colors: AppClipCodeColors.presets[12], badge: .badge, centerImage: png, padding: 0.5)
+    #expect(!svg.contains("id=\"Logo\""))
+    #expect(svg.contains("<g id=\"Center\" transform=\"translate(-0.99 -3.8)\">"))
+    #expect(svg.contains("href=\"data:image/png;base64,\(png.base64EncodedString())\""))
+    #expect(svg.contains("r=\"53.3600\""))
+    #expect(XMLParser(data: Data(svg.utf8)).parse())
+    // Everything before the logo is byte-identical to Apple's output.
+    let apple = code.svg(colors: AppClipCodeColors.presets[12], logo: .camera, badge: .badge)
+    let prefix = apple.components(separatedBy: "    <g id=\"Logo\"")[0]
+    #expect(svg.hasPrefix(prefix))
+    let bare = code.svg(badge: .none, centerImage: png, showsDisc: false)
+    #expect(!bare.contains("r=\"106.72\""))
+}
 
 #if canImport(SwiftUI)
 import SwiftUI
@@ -109,5 +170,13 @@ import SwiftUI
     let renderer = ImageRenderer(content: AppClipCodeView(code, colors: .presets[12], badge: .none).frame(width: 100))
     let image = try #require(renderer.cgImage)
     #expect(image.width == 100 && image.height == 100)
+
+    let custom = ImageRenderer(content: AppClipCodeView(code, colors: .presets[12], badge: .none, padding: 0.2) {
+        Color(red: 1, green: 0, blue: 0)
+    }.frame(width: 400))
+    let centered = try #require(custom.cgImage)
+    let buffer = pixels(centered)
+    #expect(pixel(buffer, width: centered.width, x: centered.width / 2, y: centered.height / 2) == [255, 0, 0, 255])
 }
+#endif
 #endif
