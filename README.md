@@ -2,7 +2,7 @@
 
 Generate App Clip Codes in Swift: URL in, SVG out. The output is byte-identical to Apple's `AppClipCodeGenerator` 1.3.6.
 
-It does not use Apple's tool or `URLCompression.framework`, and it runs anywhere Swift and Foundation run: iOS, macOS, tvOS, watchOS, visionOS and Linux.
+Generating codes needs only Swift and Foundation, so it runs on iOS, macOS, tvOS, watchOS, visionOS and Linux. Rendering to SwiftUI, PNG and PDF uses Core Graphics, so it is available on Apple platforms only.
 
 ```swift
 import AppClipCode
@@ -54,9 +54,34 @@ For custom foreground and background colours, Apple looks up the third (alternat
 - pass a third colour yourself, or
 - point `AppClipCodeColors(foreground:background:referenceDatabase:)` at your copy of the file (needs SQLite3, so Apple platforms only).
 
-### Native rendering
+## Rendering and export
 
-`arcs` gives each arc's ring, radius, start and end angle, and colour role. The coordinates are in the SVG's 800×800 space: centre (400, 400), y pointing down, angles clockwise from +x with the ring rotation already applied. Draw each arc with `AppClipCode.strokeWidth` (23.5) and round caps.
+On Apple platforms the package draws codes natively with Core Graphics. Shapes come from the same templates as `svg()`, so they match it.
+
+```swift
+import AppClipCode
+import SwiftUI
+
+let code = try AppClipCode(url: "https://example.com/menu?p=7")
+
+// SwiftUI: vector, any size, keeps its aspect ratio
+AppClipCodeView(code, colors: .presets[12], logo: .camera, badge: .badge)
+    .frame(width: 240)
+
+// Export
+let png = code.pngData(width: 1024, colors: .presets[12])   // transparent outside the code
+let pdf = code.pdfData(colors: .presets[12])                // one-page vector PDF
+let image = code.cgImage(width: 512, colors: .presets[12])
+let svg = code.svg(colors: .presets[12])                    // byte-identical to Apple's tool
+```
+
+For custom drawing, `code.drawing(logo:badge:)` returns an `AppClipCodeDrawing`:
+- `viewBox`: 800×800, or 900×1100 with the badge
+- `shapes`: back-to-front filled `CGPath`s, each with a colour `role` (foreground, background, third or badge text). The arcs are already stroked into outlines.
+- `draw(in:rect:colors:)`: draws into a top-left-origin `CGContext`, such as `UIGraphicsImageRenderer` or a flipped `NSView`
+- `transform(fitting:)`: the aspect-fit transform it uses
+
+If you'd rather draw the rings yourself, `arcs` gives each arc's ring, radius, start and end angle, and colour role. The coordinates are in the SVG's 800×800 space: centre (400, 400), y pointing down, angles clockwise from +x with the ring rotation already applied. Draw each arc with `AppClipCode.strokeWidth` (23.5) and round caps.
 
 ## CLI
 
@@ -64,6 +89,7 @@ The arguments mirror Apple's tool:
 
 ```sh
 swift run appclipcode generate --url https://example.com --index 0 --output code.svg
+swift run appclipcode generate --url https://example.com --index 12 --width 1024 --output code.png   # or code.pdf
 swift run appclipcode generate -u https://example.com -f 123456 -b ABCDEF --third 6688AA -t nfc -l none -o code.svg
 swift run appclipcode bits 'https://appclip.apple.com/id?p=com.example.clip'
 swift run appclipcode templates
@@ -87,6 +113,7 @@ The encoder tries every representation and keeps the shortest. These URL shapes 
 - **7,539 fuzzed and real-world URLs** from a reference implementation that matches `URLCompression.framework` bit-for-bit and Apple's CLI byte-for-byte:
   - the same accept/reject decision for every URL
   - for the 3,414 accepted URLs, the same normalized URL and compressed bits, and the same SVG SHA-256
+- **Native rendering against an independent rasterizer:** one Apple SVG per template is rasterized with Inkscape, and the Core Graphics render must match it up to antialiasing. A one-off check over all 65 Apple SVGs at full size found no pixel off by more than 64/255. The mean difference was under 0.08/255 per channel.
 
 ## Known differences and limits
 

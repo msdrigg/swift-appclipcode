@@ -1,10 +1,14 @@
 import AppClipCode
 import Foundation
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
 
 let usage = """
     usage:
       appclipcode generate --url URL (--index 0-17 | --foreground HEX --background HEX (--third HEX | --reference-colors PATH))
-                           [--type cam|nfc] [--logo none|badge] --output FILE.svg
+                           [--type cam|nfc] [--logo none|badge] [--width PIXELS] --output FILE.svg|.png|.pdf
+                           (.png and .pdf need Core Graphics; --width defaults to 800, or 900 with the badge)
       appclipcode bits URL
       appclipcode templates
     """
@@ -35,7 +39,7 @@ case "bits":
 case "generate":
     var options: [String: String] = [:]
     let aliases = ["-u": "--url", "-i": "--index", "-f": "--foreground", "-b": "--background",
-                   "-t": "--type", "-l": "--logo", "-o": "--output"]
+                   "-t": "--type", "-l": "--logo", "-o": "--output", "-w": "--width"]
     var i = 0
     while i < args.count {
         let key = aliases[args[i]] ?? args[i]
@@ -71,8 +75,28 @@ case "generate":
     }
 
     do {
-        let svg = try AppClipCode(url: url).svg(colors: colors, logo: logo, badge: badge)
-        try Data(svg.utf8).write(to: URL(fileURLWithPath: output))
+        let code = try AppClipCode(url: url)
+        let outputURL = URL(fileURLWithPath: output)
+        let width = options["--width"].flatMap(Int.init)
+        let data: Data?
+        switch outputURL.pathExtension.lowercased() {
+        case "png":
+            #if canImport(CoreGraphics)
+            data = code.pngData(width: width ?? (badge == .badge ? 900 : 800), colors: colors, logo: logo, badge: badge)
+            #else
+            fail("PNG output needs Core Graphics")
+            #endif
+        case "pdf":
+            #if canImport(CoreGraphics)
+            data = code.pdfData(width: width.map { CGFloat($0) }, colors: colors, logo: logo, badge: badge)
+            #else
+            fail("PDF output needs Core Graphics")
+            #endif
+        default:
+            data = Data(code.svg(colors: colors, logo: logo, badge: badge).utf8)
+        }
+        guard let data else { fail("rendering failed") }
+        try data.write(to: outputURL)
         print("App Clip Code successfully generated.")
     } catch { fail("\(error)") }
 
